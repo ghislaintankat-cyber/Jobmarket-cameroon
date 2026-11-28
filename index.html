@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-app-build="20261124b">
+<html lang="fr" data-app-build="20261124c">
 <head>
 <script src="shim-natif.js?v=1"></script>
 <script>
@@ -77,6 +77,7 @@ document.head.appendChild(jmcM);
 }
 }
 </script>
+<style>@media (prefers-reduced-motion: reduce){#langPicker,#onboardingOverlay{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(10,10,15,.96) !important}}</style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -1598,6 +1599,7 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 <button type="button" id="installAppBtn" onclick="installAppFromSettings()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;margin-top:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text);font-size:13px;font-weight:600;">
 📲 <span id="installAppBtnLabel" data-i18n="installSettingsBtn">Installer l'app</span>
 </button>
+<button type="button" id="apkDownloadBtn" onclick="toggleSettingsPanel(); jmcOuvrirTelechargementApk();" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;margin-top:8px;background:var(--surface2);border:1px solid var(--accent,#2D6CDF);border-radius:8px;cursor:pointer;color:var(--text);font-size:13px;font-weight:600;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;flex:none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> <span data-i18n="apkDownloadBtn">Télécharger l’application (Android)</span></button>
 <div id="jmcEnvInfo" style="margin-top:10px;font-size:11px;line-height:1.4;color:var(--text-dim,#9999BC);text-align:center;"></div>
 <div id="jmcReparerZone" style="margin-top:10px;">
 <button type="button" id="jmcReparerBtn" onclick="jmcReparerApplication(true)" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;background:none;border:1px solid var(--border,#333);border-radius:8px;cursor:pointer;color:var(--text-dim,#9999BC);font-size:12px;font-weight:600;">
@@ -1628,6 +1630,30 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 <div style="font-size:13px;color:var(--text);margin-bottom:10px;line-height:1.5;">🍎 <span data-i18n="installManualIos">iPhone/iPad : bouton Partager (carré avec flèche vers le haut) → « Sur l'écran d'accueil »</span></div>
 <div style="font-size:12px;color:var(--text-dim,#999);margin-bottom:16px;line-height:1.5;" data-i18n="installManualNote">Une fois sur l'écran d'accueil, l'app se met à jour toute seule à chaque ouverture — pas besoin de repasser par un store.</div>
 <button type="button" onclick="document.getElementById('installManualOverlay').style.display='none'" style="width:100%;background:var(--gold,#FFD700);border:none;color:#111;padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;" data-i18n="okBtn">OK</button>
+</div>
+</div>
+<div id="apkDownloadOverlay" role="dialog" aria-modal="true" aria-labelledby="apkDownloadTitle" onclick="if(event.target===this)jmcFermerTelechargementApk()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2201;align-items:center;justify-content:center;padding:20px;">
+<div style="background:var(--surface,#1a1a1a);border-radius:16px;padding:22px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-sizing:border-box;">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+<div>
+<div id="apkDownloadTitle" style="font-weight:700;font-size:17px;" data-i18n="apkDownloadTitle">JobMarket pour Android</div>
+<div style="font-size:12px;color:var(--text-dim,#999);margin-top:4px;">5.44 · 5,2 Mo · Android 5.1+ (API 22)</div>
+</div>
+<button type="button" onclick="jmcFermerTelechargementApk()" aria-label="Fermer" data-i18n-title="apkCloseLabel" title="Fermer" style="background:none;border:none;color:var(--text-dim,#999);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;">✕</button>
+</div>
+<div style="font-size:13px;color:var(--text);margin:14px 0;line-height:1.55;" data-i18n="apkDownloadSub">L’APK officiel signé JobMarket Cameroon, installable par-dessus la 5.43 sans rien désinstaller.</div>
+<ol style="font-size:13px;color:var(--text);line-height:1.6;margin:0 0 14px;padding-left:20px;">
+<li data-i18n="apkStep1">Touchez « Télécharger l’APK » — le fichier arrive dans « Téléchargements ».</li>
+<li data-i18n="apkStep2">Ouvrez le fichier. Si Android bloque : Paramètres → autorisez « Installer des applis inconnues » pour votre navigateur, puis ré-ouvrez le fichier.</li>
+<li data-i18n="apkStep3">Play Protect peut afficher un avertissement : c’est normal hors Play Store — touchez « Installer quand même » (ou « Plus de détails » → « Installer quand même »).</li>
+</ol>
+<div style="font-size:12px;color:var(--text-dim,#999);margin-bottom:6px;" data-i18n="apkVerify">Vérification (avancé) — SHA-256 :</div>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
+<code id="apkSha256Value" style="flex:1;font-size:10.5px;word-break:break-all;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;color:var(--text);">14d90698444fd99c80415addb47f8c752204a5faad68b96c48653282394c51ad</code>
+<button type="button" onclick="jmcCopierSha256()" id="apkSha256CopyBtn" style="flex:none;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text);font-size:11px;font-weight:600;" data-i18n="apkCopyBtn">Copier</button>
+</div>
+<a href="JobMarket-5.44.apk" download="JobMarket-5.44.apk" style="display:block;text-align:center;text-decoration:none;width:100%;background:var(--gold,#FFD700);border:none;color:#111;padding:14px;border-radius:12px;font-weight:700;font-size:15px;box-sizing:border-box;">⬇ <span data-i18n="apkDownloadCta">Télécharger l’APK (5,2 Mo)</span></a>
+<div style="text-align:center;margin-top:10px;"><button type="button" onclick="jmcFermerTelechargementApk()" style="background:none;border:none;color:var(--text-dim,#999);font-size:12px;cursor:pointer;padding:6px 10px;" data-i18n="okBtn">OK</button></div>
 </div>
 </div>
 <nav class="category-bar">
