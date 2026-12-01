@@ -37,4 +37,36 @@
 /* ↓↓↓  COLLE TA CLÉ ICI, ENTRE LES GUILLEMETS  ↓↓↓ */
 window.JMC_GOOGLE_KEY = "";
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANALYSE ANONYME DE L'UTILISATION (optionnel) — CE FICHIER, POINT CLÉ
+   ───────────────────────────────────────────────────────────────────────────
+   Colle ton identifiant de mesure GA4 (G-XXXXXXXX) dans la ligne ci-dessous
+   et dépose le fichier sur GitHub : à partir de ce moment, l'app enverra des
+   événements ANONYMES (compte créé, annonce publiée, contact, paiement,
+   avis) — aucun contenu de message, aucune photo, aucun numéro.
+   ID mesure réel posé le 2026-12-01 : G-Y4P79GX6MK (propriété « Compte Google Ads »).
+   Laisser la ligne vide désactiverait tout (zéro traceur chargé).
+   Mesure documentée : confidentialite.html, section « 3 bis. Mesure d'audience ».
+   Pour refuser de son côté, l'utilisateur fait :
+   localStorage.jmc_analytics_opt_out = "1"
+   ═══════════════════════════════════════════════════════════════════════════ */
+window.JMC_GA_ID = "G-Y4P79GX6MK";
+
+/* ANALYTICS : chargement du tag de façon autonome (aucun poids si vide) */
+(function () {
+  try {
+    var id = String(window.JMC_GA_ID || "").trim();
+    if (!/^G-[A-Z0-9]{4,}$/i.test(id)) return;                 // pas d'ID → rien n'est chargé
+    if (localStorage.getItem("jmc_analytics_opt_out") === "1") return; // refus utilisateur
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", id, { anonymize_ip: true });
+  } catch (e) {}
+})();
+
 /* Rien d'autre à modifier. */
