@@ -1,0 +1,8 @@
+# Clés et secrets — NE JAMAIS COMMITER
+firebase-key.json
+*-adminsdk-*.json
+serviceAccount*.json
+.env
+.env.*
+backup-output/
+node_modules/
