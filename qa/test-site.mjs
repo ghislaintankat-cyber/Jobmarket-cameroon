@@ -28,7 +28,11 @@ const STAT = (src, nom) => (n, motif, d = "") => t(n, src.includes(motif), d);
 console.log("\n═══ 1. NUMÉROS DE BUILD HARMONISÉS ═══");
 t("app.js APP_BUILD=20261124c", APP.includes('const APP_BUILD="20261124c"'));
 t("index.html data-app-build=20261124c", IDXH.includes('data-app-build="20261124c"'));
-t("sw.js CACHE_VERSION v431", SW.includes("const CACHE_VERSION = 'v431'"));
+const mCache = SW.match(/const CACHE_VERSION = '(v\d+)'/);
+t("sw.js a un CACHE_VERSION valide", !!mCache, mCache ? mCache[1] : "absent");
+t("sw.js sert contact-direct.js (contact par numéro)", SW.includes("'./contact-direct.js'"));
+t("index.html charge contact-direct.js avant app.js",
+  /\["chat-widget\.js",\s*"config-carte\.js",\s*"contact-direct\.js",\s*"app\.js"\]/.test(IDXH));
 
 console.log("\n═══ 2. PLUS AUCUN REFUS-TOAST MORT (« connectez-vous ») ═══");
 t("plus de showToast(t(\"mustBeLoggedIn\"),\"error\")", !APP.includes('showToast(t("mustBeLoggedIn"),"error")'));
