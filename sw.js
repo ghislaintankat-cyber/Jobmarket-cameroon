@@ -414,7 +414,7 @@ self.addEventListener('notificationclick', (event) => {
 // ---------- Cache / offline ----------
 
 // (20261111c) v409 : app.js et index.html corrigés (villes/villages + cache de tuiles).
-const CACHE_VERSION = 'v432'   // 20261208 : contact-direct.js (contact par numéro). [hérité] 20261124c : la page Compte se ferme après une connexion réussie + rouverture auto de la messagerie ; connexions restreintes : OSM par défaut + pas de 2e couche de tuiles ; flou réduit sur mouvement réduit. [hérité v430] 20261124b : popups d'annonces construits à l'ouverture (pas 500 au démarrage) ; audio d'appel relit via jmcLireVideo. [hérité v429] 20261124a : surface distante toujours rendue (visibility), relances de lecture ; jobs lus immédiatement. [hérité v428] 20261123b : session restaurée à l'ouverture ; Google sans double ouverture ; Compte directement pour les actions réservées
+const CACHE_VERSION = 'v433'   // 20261208 : contact-direct.js (contact par numéro). [hérité] 20261124c : la page Compte se ferme après une connexion réussie + rouverture auto de la messagerie ; connexions restreintes : OSM par défaut + pas de 2e couche de tuiles ; flou réduit sur mouvement réduit. [hérité v430] 20261124b : popups d'annonces construits à l'ouverture (pas 500 au démarrage) ; audio d'appel relit via jmcLireVideo. [hérité v429] 20261124a : surface distante toujours rendue (visibility), relances de lecture ; jobs lus immédiatement. [hérité v428] 20261123b : session restaurée à l'ouverture ; Google sans double ouverture ; Compte directement pour les actions réservées
 const SHELL_CACHE = `jobmarket-shell-${CACHE_VERSION}`;
 // (20260907u) LES CONTENUS NE SONT PLUS VERSIONNÉS.
 // Défaut trouvé en relisant le code : les caches des tuiles de carte, des
@@ -563,6 +563,7 @@ const SHELL_ASSETS = [
   './app.js',
   './chat-widget.js',
   './contact-direct.js',   // (20261208) contact par numéro, façon WhatsApp
+  './carte-satellite.js',   // (20261208) la carte s'ouvre en satellite
   // (20261002) SHALOM SQUARE N'EST PLUS PRÉ-CACHÉE — MESURE À L'APPUI.
   // Elle avait été ajoutée ici pour qu'elle démarre hors ligne même sans
   // avoir jamais été ouverte. Intention juste, prix très lourd :

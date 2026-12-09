@@ -1,0 +1,1395 @@
+{
+  "rules": {
+    "jobs": {
+      ".read": true,
+      "$jobId": {
+        ".write": "auth.uid != null && ((!data.exists() && newData.child('user').val() === auth.uid) || (data.exists() && data.child('user').val() === auth.uid) || root.child('admins').child(auth.uid).exists())",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 3000"
+        },
+        "requirements": {
+          ".validate": "newData.isString() && newData.val().length <= 800"
+        },
+        "translations": {
+          "$lang": {
+            ".validate": "$lang.matches(/^(fr|en|it|de|zh)$/) && newData.hasChildren(['title','desc']) && (!data.exists() || root.child('admins').child(auth.uid).exists())",
+            ".write": "auth.uid != null && !data.exists()",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "desc": {
+              ".validate": "newData.isString() && newData.val().length <= 3000"
+            },
+            "requirements": {
+              ".validate": "newData.isString() && newData.val().length <= 800"
+            }
+          }
+        },
+        "boosted": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isBoolean()"
+        },
+        "boostedUntil": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isNumber() && newData.val() <= now + 7 * 24 * 60 * 60 * 1000"
+        },
+        "user": {
+          ".validate": "newData.isString() && newData.val().length <= 60 && (!data.exists() || newData.val() === data.val())"
+        },
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "price": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "phone2": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "landmark": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "color": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber()"
+        },
+        "lang": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "images": {
+          "$img": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          }
+        }
+      },
+      ".indexOn": [
+        "user"
+      ]
+    },
+    "profiles": {
+      ".read": true,
+      ".indexOn": [
+        "referredBy"
+      ],
+      "$uid": {
+        ".write": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+        "ratingAvg": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "ratingCount": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isNumber() && newData.val() >= 0"
+        },
+        "referralCount": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && root.child('admins').child(auth.uid).exists()"
+        },
+        "boostCredits": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (root.child('admins').child(auth.uid).exists() || (auth.uid === $uid && data.exists() && newData.val() === data.val() - 1))"
+        },
+        "boostUsage": {
+          ".validate": "newData.val() === null || (newData.hasChild('month') && newData.child('month').isString() && newData.child('month').val().length <= 10 && newData.hasChild('count') && newData.child('count').isNumber() && newData.child('count').val() >= 0 && newData.child('count').val() <= 1000)"
+        },
+        "isPro": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isBoolean()"
+        },
+        "proUntil": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isNumber()"
+        },
+        "companyAd": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && (newData.val() === null || ((newData.hasChild('active') || newData.hasChild('until') || newData.hasChild('startedAt') || newData.hasChild('categories')) && (!newData.hasChild('active') || newData.child('active').isBoolean()) && (!newData.hasChild('until') || (newData.child('until').isNumber())) && (!newData.hasChild('startedAt') || (newData.child('startedAt').isNumber())) && (!newData.hasChild('categories') || (!newData.child('categories').isString() && !newData.child('categories').isNumber() && !newData.child('categories').isBoolean()))))",
+          "active": {
+            ".write": "root.child('admins').child(auth.uid).exists()"
+          },
+          "until": {
+            ".write": "root.child('admins').child(auth.uid).exists()"
+          },
+          "startedAt": {
+            ".write": "root.child('admins').child(auth.uid).exists()"
+          },
+          "categories": {
+            ".write": "root.child('admins').child(auth.uid).exists()"
+          }
+        },
+        "verified": {
+          ".validate": "newData.isBoolean() && root.child('admins').child(auth.uid).exists()"
+        },
+        "verifiedAt": {
+          ".validate": "root.child('admins').child(auth.uid).exists() && newData.isNumber()"
+        },
+        "phoneVerified": {
+          ".validate": "newData.isBoolean() && (root.child('admins').child(auth.uid).exists() || (auth.uid === $uid && root.child('verifications').child($uid).child('code').exists() && (!root.child('verifications').child($uid).child('codeAt').exists() || now - root.child('verifications').child($uid).child('codeAt').val() < 86400000)))"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "savedJobs": {
+          "$jobId": {
+            ".write": "auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "company": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "jobTitle": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "skills": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "about": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "profileImage": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "whatsappNumber": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "availability": {
+          ".validate": "newData.isString() && (newData.val() === 'now' || newData.val() === 'week' || newData.val() === 'busy')"
+        },
+        "profileType": {
+          ".validate": "newData.isString() && (newData.val() === 'personal' || newData.val() === 'company')"
+        },
+        "lastActiveAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "availabilityUpdated": {
+          ".validate": "newData.isNumber()"
+        },
+        "portfolio": {
+          "$img": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          }
+        },
+        "reactivity": {
+          ".validate": "newData.hasChildren(['min','count','ts']) && newData.child('min').isNumber() && newData.child('min').val() >= 1 && newData.child('min').val() <= 1440 && newData.child('count').isNumber() && newData.child('count').val() >= 1 && newData.child('count').val() <= 1000 && newData.child('ts').isNumber()"
+        },
+        "emailVerified": {
+          ".validate": "newData.isBoolean() && root.child('admins').child(auth.uid).exists()"
+        },
+        "referredBy": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 64 && newData.val() !== auth.uid)"
+        },
+        "companyProfile": {
+          "companyVerified": {
+            ".validate": "newData.isBoolean() && root.child('admins').child(auth.uid).exists()"
+          },
+          "companyVerifiedAt": {
+            ".validate": "newData.isNumber() && root.child('admins').child(auth.uid).exists()"
+          }
+        },
+        "companyAdStats": {
+          ".write": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+          ".validate": "newData.val() === null || ((newData.hasChild('impressions') || newData.hasChild('clicks') || newData.hasChild('lastImpression') || newData.hasChild('lastClick')) && (!newData.hasChild('impressions') || (newData.child('impressions').isNumber() && newData.child('impressions').val() >= 0 && newData.child('impressions').val() <= 1000000000)) && (!newData.hasChild('clicks') || (newData.child('clicks').isNumber() && newData.child('clicks').val() >= 0 && newData.child('clicks').val() <= 1000000000)) && (!newData.hasChild('lastImpression') || (newData.child('lastImpression').isNumber() && newData.child('lastImpression').val() <= now + 86400000)) && (!newData.hasChild('lastClick') || (newData.child('lastClick').isNumber() && newData.child('lastClick').val() <= now + 86400000)))"
+        },
+        "availWeek": {
+          "mon": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "tue": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "wed": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "thu": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "fri": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "sat": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          },
+          "sun": {
+            ".validate": "newData.val() === null || (newData.hasChild('s') && newData.child('s').isString() && (newData.child('s').val() === 'free' || newData.child('s').val() === 'busy' || newData.child('s').val() === 'off') && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 30)))"
+          }
+        },
+        "annuairePublie": {
+          ".validate": "newData.isBoolean() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+        }
+      }
+    },
+    "payments": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      ".indexOn": [
+        "uid",
+        "status",
+        "createdAt"
+      ],
+      "$reference": {
+        ".write": "root.child('admins').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['uid','plan','status'])",
+        "amount": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "plan": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      }
+    },
+    "job_contacts": {
+      ".indexOn": [
+        "contactUid",
+        "jobId"
+      ],
+      "$contactId": {
+        ".read": "auth != null && (auth.uid === data.child('contactUid').val() || auth.uid === data.child('jobOwnerUid').val() || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth.uid != null && (root.child('admins').child(auth.uid).exists() || (!data.exists() && newData.child('contactUid').val() === auth.uid) || (data.exists() && data.child('contactUid').val() === auth.uid && !(data.child('reviewed').val() === true && newData.child('reviewed').val() === false)))",
+        ".validate": "newData.hasChildren(['jobId','jobOwnerUid','contactUid','timestamp']) && newData.child('jobOwnerUid').val() !== auth.uid && newData.child('jobOwnerUid').val() === root.child('jobs').child(newData.child('jobId').val()).child('user').val() && (!newData.hasChild('reviewed') || newData.child('reviewed').isBoolean()) && (!newData.hasChild('notifiedOwner') || newData.child('notifiedOwner').isBoolean()) && (!data.exists() || data.child('jobId').val() === newData.child('jobId').val()) && (!data.exists() || data.child('timestamp').val() === newData.child('timestamp').val()) && (!data.exists() || !newData.hasChild('reviewed') || data.child('reviewed').val() === newData.child('reviewed').val() || root.child('admins').child(auth.uid).exists()) && (!data.exists() || !newData.hasChild('notifiedOwner') || data.child('notifiedOwner').val() === newData.child('notifiedOwner').val() || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "job_contacts_by_user": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$contactId": {
+          ".write": "auth != null && auth.uid === $uid && root.child('job_contacts').child($contactId).child('contactUid').val() === auth.uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "job_contacts_by_job": {
+      "$jobId": {
+        ".read": "auth != null && (auth.uid === root.child('jobs').child($jobId).child('user').val() || root.child('admins').child(auth.uid).exists())",
+        "$contactId": {
+          ".write": "auth != null && root.child('job_contacts').child($contactId).child('contactUid').val() === auth.uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "reviews": {
+      ".read": true,
+      ".indexOn": [
+        "jobOwnerUid"
+      ],
+      "$reviewId": {
+        ".write": "root.child('admins').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['jobOwnerUid','reviewerUid','rating','timestamp','contactKey']) && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && (!newData.hasChild('comment') || (newData.child('comment').isString() && newData.child('comment').val().length <= 500))"
+      }
+    },
+    "notificationTokens": {
+      "$uid": {
+        ".write": "auth.uid === $uid",
+        ".read": "auth.uid === $uid"
+      }
+    },
+    "notificationTokens_v2": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$deviceKey": {
+          ".validate": "newData.hasChildren(['token']) && newData.child('token').isString() && newData.child('token').val().length <= 500"
+        }
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth.uid === $uid",
+        ".validate": "newData.hasChildren(['state','lastChanged']) && (newData.child('state').val() === 'active' || newData.child('state').val() === 'inactive')"
+      }
+    },
+    "errorLogs": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$logId": {
+        ".write": "auth.uid != null && !data.exists()",
+        ".validate": "newData.hasChildren(['message','timestamp']) && newData.child('message').isString() && newData.child('message').val().length <= 1000"
+      }
+    },
+    "notifStats": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$date": {
+        "$variant": {
+          "opened": {
+            ".write": "auth.uid != null",
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+          }
+        }
+      }
+    },
+    "dailyStats": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$date": {
+        "$metric": {
+          ".write": "auth.uid != null && newData.val() === (data.exists() ? data.val() + 1 : 1)",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    },
+    "reports": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      ".indexOn": [
+        "status"
+      ],
+      "$reportId": {
+        ".write": "auth.uid != null && ((!data.exists() && newData.child('reporterUid').val() === auth.uid) || (data.exists() && root.child('admins').child(auth.uid).exists()))",
+        ".validate": "newData.hasChildren(['jobId','reporterUid','reason','timestamp','status']) && newData.child('reason').isString() && newData.child('reason').val().length <= 50 && (!newData.hasChild('comment') || newData.child('comment').val().length <= 500)"
+      }
+    },
+    "admins": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "root.child('admins').child(auth.uid).exists()",
+        ".validate": "newData.isBoolean()"
+      }
+    },
+    "notifyPrefs": {
+      "$uid": {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid",
+        "maxDistanceKm": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500"
+        },
+        "$category": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "chats": {
+      "$threadId": {
+        ".read": "auth != null && (data.child('meta').child('participants').child(auth.uid).exists() || $threadId.contains(auth.uid) || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (data.child('meta').child('participants').child(auth.uid).exists() || (!data.child('meta').child('participants').exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+        "meta": {
+          "participants": {
+            "$uid": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "names": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            }
+          },
+          "jobId": {
+            ".validate": "newData.isString()"
+          },
+          "jobTitle": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "lastMessage": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "lastAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "lastFrom": {
+            ".validate": "newData.isString()"
+          },
+          "unread": {
+            "$uid": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          },
+          "typing": {
+            "$uid": {
+              ".validate": "newData.val() === null || (newData.isNumber() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+            }
+          }
+        },
+        "messages": {
+          "$msgId": {
+            ".validate": "(!data.exists() ? (newData.hasChildren(['from','to','timestamp']) && newData.child('from').isString() && newData.child('to').isString() && newData.child('timestamp').isNumber() && newData.child('from').val() !== newData.child('to').val() && auth != null && (auth.uid === newData.child('from').val() || auth.uid === newData.child('to').val() || root.child('admins').child(auth.uid).exists())) : (auth != null && (auth.uid === data.child('from').val() || auth.uid === data.child('to').val() || root.child('admins').child(auth.uid).exists())))",
+            "from": {
+              ".validate": "newData.isString()"
+            },
+            "to": {
+              ".validate": "newData.isString()"
+            },
+            "text": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 800 && (root.child('admins').child(auth.uid).exists() || !data.parent().exists() || data.parent().child('from').val() === auth.uid))"
+            },
+            "imageUrl": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            },
+            "readBy": {
+              "$uid": {
+                ".validate": "newData.val() === null || (newData.isBoolean() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+              }
+            },
+            "_notified": {
+              "$uid": {
+                ".validate": "newData.isBoolean()"
+              }
+            },
+            "replyTo": {
+              ".validate": "newData.hasChildren(['text']) && newData.child('text').isString() && newData.child('text').val().length <= 300 && (!newData.hasChild('id') || (newData.child('id').isString() && newData.child('id').val().length <= 60)) && (!newData.hasChild('fromName') || (newData.child('fromName').isString() && newData.child('fromName').val().length <= 60))"
+            },
+            "deletedFor": {
+              "$uid": {
+                ".validate": "newData.val() === null || (newData.isBoolean() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+              }
+            },
+            "deleted": {
+              ".validate": "newData.val() === null || (newData.isBoolean() && (root.child('admins').child(auth.uid).exists() || (data.parent().child('from').val() === auth.uid && (now - data.parent().child('timestamp').val()) < 900000)))"
+            },
+            "reactions": {
+              "$i": {
+                ".validate": "newData.hasChildren(['emoji','count']) && newData.child('emoji').isString() && newData.child('emoji').val().length <= 4 && newData.child('count').isNumber() && newData.child('count').val() >= 0 && newData.child('count').val() <= 10000"
+              }
+            },
+            "audioUrl": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "duration": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 300"
+            },
+            "autoReply": {
+              ".validate": "newData.val() === null || newData.isBoolean()"
+            },
+            "images": {
+              "$i": {
+                ".validate": "newData.isString() && newData.val().length <= 500"
+              }
+            },
+            "translatedTo": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 10)"
+            },
+            "fileUrl": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/dvoab3mzb\\/(raw|video)\\/upload\\/v\\d+\\//))"
+            },
+            "fileName": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 200)"
+            },
+            "fileSize": {
+              ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000000)"
+            },
+            "fileKind": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(doc|video)$/))"
+            },
+            "quote": {
+              ".validate": "newData.val() === null || (newData.hasChild('title') && newData.hasChild('price') && newData.child('title').isString() && newData.child('title').val().length <= 120 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 100000000)",
+              "title": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 120)"
+              },
+              "price": {
+                ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && newData.val()<= 100000000)"
+              },
+              "timeline": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 80)"
+              },
+              "notes": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 300)"
+              }
+            }
+          },
+          ".indexOn": "timestamp"
+        }
+      }
+    },
+    "config": {
+      "call": {
+        ".read": "auth != null",
+        ".write": "root.child('admins').child(auth.uid).exists()"
+      }
+    },
+    "userInboxes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "threads": {
+          ".indexOn": [
+            "lastAt"
+          ],
+          "$threadId": {
+            ".write": "auth != null && (root.child('chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || (!root.child('chats').child($threadId).child('meta').child('participants').exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+            "peerUid": {
+              ".validate": "newData.isString()"
+            },
+            "peerName": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "jobId": {
+              ".validate": "newData.isString()"
+            },
+            "jobTitle": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "lastMessage": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "lastAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "lastFrom": {
+              ".validate": "newData.isString()"
+            },
+            "unread": {
+              ".read": "auth != null && (root.child('chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || $threadId.contains(auth.uid) || root.child('admins').child(auth.uid).exists())",
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        }
+      }
+    },
+    "userThreads": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$threadId": {
+          ".write": "auth != null && (root.child('chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || (!data.exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "profileViews": {
+      "$uid": {
+        ".read": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+        "viewsTotal": {
+          ".write": "auth.uid != null && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+        },
+        "views": {
+          "$week": {
+            ".write": "auth.uid != null && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+          }
+        }
+      }
+    },
+    "reviewSummaries": {
+      "$uid": {
+        ".read": true,
+        "$key": {
+          ".write": "auth.uid != null && (!data.exists() || root.child('admins').child(auth.uid).exists())",
+          ".validate": "newData.hasChild('text') && newData.child('text').isString() && newData.child('text').val().length <= 400"
+        }
+      }
+    },
+    "verifications": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      ".indexOn": [
+        "requestedAt"
+      ],
+      "$uid": {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+        "requestedAt": {
+          ".validate": "newData.val() === null || (newData.isNumber() && newData.val() <= now + 86400000)"
+        },
+        "docs": {
+          ".validate": "newData.val() === null || (newData.hasChild('idPhotoUrl') && newData.hasChild('selfiePhotoUrl') && newData.child('idPhotoUrl').isString() && newData.child('idPhotoUrl').val().length <= 500 && newData.child('selfiePhotoUrl').isString() && newData.child('selfiePhotoUrl').val().length <= 500)"
+        },
+        "whatsappNumber": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 20)"
+        },
+        "code": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 7 && root.child('admins').child(auth.uid).exists())"
+        },
+        "codeAt": {
+          ".validate": "newData.val() === null || (newData.isNumber() && root.child('admins').child(auth.uid).exists())"
+        },
+        "type": {
+          ".validate": "newData.val() === null || (newData.isString() && (newData.val() === 'personal' || newData.val() === 'person' || newData.val() === 'company'))"
+        },
+        "company": {
+          ".validate": "newData.val() === null || (!newData.isString() && !newData.isNumber() && !newData.isBoolean() && (!newData.hasChild('form') || (newData.child('form').isString() && newData.child('form').val().length <= 40)) && (!newData.hasChild('regNumber') || (newData.child('regNumber').isString() && newData.child('regNumber').val().length <= 40)) && (!newData.hasChild('address') || (newData.child('address').isString() && newData.child('address').val().length <= 120)) && (!newData.hasChild('website') || (newData.child('website').isString() && newData.child('website').val().length <= 100)) && (!newData.hasChild('express') || newData.child('express').isBoolean()) && (!newData.hasChild('expressAt') || newData.child('expressAt').isNumber()) && (!newData.hasChild('requestedAt') || newData.child('requestedAt').isNumber()))",
+          "express": {
+            ".validate": "newData.val() === null || (newData.isBoolean() && root.child('admins').child(auth.uid).exists())"
+          },
+          "expressAt": {
+            ".validate": "newData.val() === null || (newData.isNumber() && root.child('admins').child(auth.uid).exists())"
+          }
+        }
+      }
+    },
+    "payments_by_user": {
+      "$uid": {
+        ".read": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+        "$reference": {
+          ".write": "root.child('admins').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['uid','plan','status'])"
+        },
+        ".indexOn": [
+          "createdAt"
+        ]
+      }
+    },
+    "follows": {
+      ".indexOn": [
+        "at"
+      ],
+      "$uid": {
+        ".read": "auth.uid === $uid || root.child('admins').child(auth.uid).exists()",
+        ".write": "auth.uid === $uid",
+        "$companyUid": {
+          ".validate": "newData.val() === null || (newData.hasChild('at') && newData.child('at').isNumber())"
+        }
+      }
+    },
+    "followers": {
+      "$companyUid": {
+        ".read": "true",
+        ".indexOn": [
+          "at"
+        ],
+        "$uid": {
+          ".write": "auth.uid === $uid",
+          ".validate": "newData.val() === null || (newData.hasChild('at') && newData.child('at').isNumber())"
+        }
+      }
+    },
+    "market_listings": {
+      ".read": true,
+      "$lid": {
+        ".write": "auth != null && (!data.exists() || data.child('user').val() === auth.uid) || root.child('admins').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['title','price','category','city','user','timestamp'])",
+        "views": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 90"
+        },
+        "price": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000"
+        },
+        "category": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "city": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "region": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "condition": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 700"
+        },
+        "user": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "userName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "landmark": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "quartier": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "currency": {
+          ".validate": "newData.val() === 'XAF'"
+        },
+        "country": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "kind": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "lang": {
+          ".validate": "newData.isString() && newData.val().length <= 5"
+        },
+        "negotiable": {
+          ".validate": "newData.isBoolean()"
+        },
+        "sold": {
+          ".validate": "newData.isBoolean()"
+        },
+        "lat": {
+          ".validate": "newData.isNumber()"
+        },
+        "lng": {
+          ".validate": "newData.isNumber()"
+        },
+        "image": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "images": {
+          "$img": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          }
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "color": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000 && newData.val() <= 4102444800000"
+        },
+        "oldPrice": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        },
+        "bumpedAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 120000 && (!data.exists() || newData.val() >= data.val() + 604800000)"
+        },
+        "livraison": {
+          ".validate": "newData.isBoolean()"
+        },
+        "zoneLivraison": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      ".indexOn": "user"
+    },
+    "market_reviews": {
+      "$sellerUid": {
+        ".read": true,
+        "$reviewId": {
+          ".write": "auth != null && (!data.exists() || newData.child('from').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['rating','from','timestamp'])",
+          "rating": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "from": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "fromName": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "listingKey": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+          }
+        }
+      }
+    },
+    "market_reports": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$reportId": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['listingKey','reporter','timestamp'])",
+        "listingKey": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "listingTitle": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "sellerUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "reporter": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "reporterName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "reason": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        }
+      },
+      ".indexOn": "timestamp"
+    },
+    "market_shops": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 280"
+        },
+        "whatsapp": {
+          ".validate": "newData.isString() && newData.val().length <= 15"
+        },
+        "city": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "cat": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "uid": {
+          ".validate": "newData.val() === $uid"
+        }
+      }
+    },
+    "market_orders": {
+      ".read": "auth != null",
+      "$oid": {
+        ".write": "auth != null && ((!data.exists() && newData.child('buyerUid').val() === auth.uid && newData.child('status').val() === 'placed') || (data.exists() && (data.child('buyerUid').val() === auth.uid || data.child('sellerUid').val() === auth.uid)))|| (!data.exists() && newData.child('sellerUid').val() === auth.uid && newData.child('status').val() === 'placed' && root.child('market_offers/' + newData.child('offerKey').val() + '/sellerUid').val() === auth.uid && root.child('market_offers/' + newData.child('offerKey').val() + '/buyerUid').val() === newData.child('buyerUid').val() && root.child('market_offers/' + newData.child('offerKey').val() + '/status').val() === 'accepted' && root.child('market_offers/' + newData.child('offerKey').val() + '/offerPrice').val() === newData.child('total').val())",
+        ".validate": "newData.hasChildren(['listingKey','listingTitle','price','buyerUid','sellerUid','status','ts'])",
+        "listingKey": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "listingTitle": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "price": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000"
+        },
+        "qty": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+        },
+        "total": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "currency": {
+          ".validate": "newData.val() === 'XAF'"
+        },
+        "buyerUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "buyerName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "sellerUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "sellerName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "ship": {
+          ".validate": "newData.isString() && newData.val().matches(/^(chat|std|exp|pick)$/)"
+        },
+        "pay": {
+          ".validate": "newData.isString() && newData.val().matches(/^(chat|momo|om|cash)$/)"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().matches(/^(placed|confirmed|paid|shipped|delivered|cancelled)$/)"
+        },
+        "reviewed": {
+          ".validate": "newData.isBoolean()"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        },
+        "offerKey": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "market_offers": {
+      ".read": "auth != null",
+      "$oid": {
+        ".write": "auth != null && ((!data.exists() && newData.child('buyerUid').val() === auth.uid && newData.child('status').val() === 'pending') || (data.exists() && (data.child('buyerUid').val() === auth.uid || data.child('sellerUid').val() === auth.uid) && newData.child('offerPrice').val() === data.child('offerPrice').val() && newData.child('listingKey').val() === data.child('listingKey').val()))",
+        ".validate": "newData.hasChildren(['listingKey','listingTitle','offerPrice','buyerUid','sellerUid','status','ts'])",
+        "listingKey": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "listingTitle": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "askPrice": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "offerPrice": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000"
+        },
+        "currency": {
+          ".validate": "newData.val() === 'XAF'"
+        },
+        "buyerUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "buyerName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "sellerUid": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "sellerName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().matches(/^(pending|accepted|declined|withdrawn)$/)"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "userNotifs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$nid": {
+          ".write": "auth != null && (!data.exists() || (auth.uid === $uid && newData.child('type').val() === data.child('type').val() && newData.child('ts').val() === data.child('ts').val()))",
+          ".validate": "newData.hasChildren(['type','ts'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "vars": {
+            "$v": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            }
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() > 1600000000000"
+          },
+          "read": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "fcmTokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "userListings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$lid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "userOrders": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$oid": {
+          ".write": "auth != null && (newData.val() === true || newData.val() === null) && (root.child('market_orders/' + $oid + '/buyerUid').val() === auth.uid || root.child('market_orders/' + $oid + '/sellerUid').val() === auth.uid)",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "userOffers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$oid": {
+          ".write": "auth != null && (newData.val() === true || newData.val() === null) && (root.child('market_offers/' + $oid + '/buyerUid').val() === auth.uid || root.child('market_offers/' + $oid + '/sellerUid').val() === auth.uid)",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "market_chats": {
+      "$threadId": {
+        ".read": "auth != null && (data.child('meta').child('participants').child(auth.uid).exists() || $threadId.contains(auth.uid) || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (data.child('meta').child('participants').child(auth.uid).exists() || (!data.child('meta').child('participants').exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+        "meta": {
+          "participants": {
+            "$uid": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "names": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            }
+          },
+          "jobId": {
+            ".validate": "newData.isString()"
+          },
+          "jobTitle": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "lastMessage": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "lastAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "lastFrom": {
+            ".validate": "newData.isString()"
+          },
+          "unread": {
+            "$uid": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          },
+          "typing": {
+            "$uid": {
+              ".validate": "newData.val() === null || (newData.isNumber() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+            }
+          }
+        },
+        "messages": {
+          "$msgId": {
+            ".validate": "(!data.exists() ? (newData.hasChildren(['from','to','timestamp']) && newData.child('from').isString() && newData.child('to').isString() && newData.child('timestamp').isNumber() && newData.child('from').val() !== newData.child('to').val() && auth != null && (auth.uid === newData.child('from').val() || auth.uid === newData.child('to').val() || root.child('admins').child(auth.uid).exists())) : (auth != null && (auth.uid === data.child('from').val() || auth.uid === data.child('to').val() || root.child('admins').child(auth.uid).exists())))",
+            "from": {
+              ".validate": "newData.isString()"
+            },
+            "to": {
+              ".validate": "newData.isString()"
+            },
+            "text": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 800 && (root.child('admins').child(auth.uid).exists() || !data.parent().exists() || data.parent().child('from').val() === auth.uid))"
+            },
+            "imageUrl": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            },
+            "readBy": {
+              "$uid": {
+                ".validate": "newData.val() === null || (newData.isBoolean() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+              }
+            },
+            "_notified": {
+              "$uid": {
+                ".validate": "newData.isBoolean()"
+              }
+            },
+            "replyTo": {
+              ".validate": "newData.hasChildren(['text']) && newData.child('text').isString() && newData.child('text').val().length <= 300 && (!newData.hasChild('id') || (newData.child('id').isString() && newData.child('id').val().length <= 60)) && (!newData.hasChild('fromName') || (newData.child('fromName').isString() && newData.child('fromName').val().length <= 60))"
+            },
+            "deletedFor": {
+              "$uid": {
+                ".validate": "newData.val() === null || (newData.isBoolean() && (auth.uid === $uid || root.child('admins').child(auth.uid).exists()))"
+              }
+            },
+            "deleted": {
+              ".validate": "newData.val() === null || (newData.isBoolean() && (root.child('admins').child(auth.uid).exists() || (data.parent().child('from').val() === auth.uid && (now - data.parent().child('timestamp').val()) < 900000)))"
+            },
+            "reactions": {
+              "$i": {
+                ".validate": "newData.hasChildren(['emoji','count']) && newData.child('emoji').isString() && newData.child('emoji').val().length <= 4 && newData.child('count').isNumber() && newData.child('count').val() >= 0 && newData.child('count').val() <= 10000"
+              }
+            },
+            "audioUrl": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "duration": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 300"
+            },
+            "autoReply": {
+              ".validate": "newData.val() === null || newData.isBoolean()"
+            },
+            "images": {
+              "$i": {
+                ".validate": "newData.isString() && newData.val().length <= 500"
+              }
+            },
+            "translatedTo": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 10)"
+            },
+            "fileUrl": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/dvoab3mzb\\/(raw|video)\\/upload\\/v\\d+\\//))"
+            },
+            "fileName": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 200)"
+            },
+            "fileSize": {
+              ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000000)"
+            },
+            "fileKind": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(doc|video)$/))"
+            },
+            "quote": {
+              ".validate": "newData.val() === null || (newData.hasChild('title') && newData.hasChild('price') && newData.child('title').isString() && newData.child('title').val().length <= 120 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 100000000)",
+              "title": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 120)"
+              },
+              "price": {
+                ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && newData.val()<= 100000000)"
+              },
+              "timeline": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 80)"
+              },
+              "notes": {
+                ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 300)"
+              }
+            },
+            "lieu": {
+              "lat": {
+                ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+              },
+              "lng": {
+                ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+              },
+              "$autre": {
+                ".validate": false
+              }
+            },
+            "voice": {
+              ".validate": "newData.isString() && newData.val().length <= 400"
+            },
+            "duree": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 600"
+            }
+          }
+        }
+      }
+    },
+    "market_inboxes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "threads": {
+          ".indexOn": [
+            "lastAt"
+          ],
+          "$threadId": {
+            ".write": "auth != null && (root.child('market_chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || (!root.child('market_chats').child($threadId).child('meta').child('participants').exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+            "peerUid": {
+              ".validate": "newData.isString()"
+            },
+            "peerName": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "jobId": {
+              ".validate": "newData.isString()"
+            },
+            "jobTitle": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "lastMessage": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "lastAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "lastFrom": {
+              ".validate": "newData.isString()"
+            },
+            "unread": {
+              ".read": "auth != null && (root.child('market_chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || $threadId.contains(auth.uid) || root.child('admins').child(auth.uid).exists())",
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        }
+      }
+    },
+    "market_threads": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$threadId": {
+          ".write": "auth != null && (root.child('market_chats').child($threadId).child('meta').child('participants').child(auth.uid).exists() || (!data.exists() && $threadId.contains(auth.uid)) || root.child('admins').child(auth.uid).exists())",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "market_calls": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$callId": {
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || newData.hasChildren(['from']) || newData.hasChildren(['state'])",
+          "from": {
+            ".validate": "newData.isString() && (newData.val() === auth.uid || auth.uid === $uid)"
+          },
+          "fromName": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'audio' || newData.val() === 'video'"
+          },
+          "state": {
+            ".validate": "newData.val() === 'ringing' || newData.val() === 'accepted' || newData.val() === 'declined' || newData.val() === 'ended'"
+          },
+          "tid": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "sdp": {
+            "type": {
+              ".validate": "newData.val() === 'offer' || newData.val() === 'answer'"
+            },
+            "sdp": {
+              ".validate": "newData.isString() && newData.val().length <= 30000"
+            },
+            "$autre": {
+              ".validate": false
+            }
+          },
+          "ice": {
+            "$cid": {
+              ".validate": "newData.hasChildren(['c'])",
+              "from": {
+                ".validate": "newData.isString()"
+              },
+              "c": {
+                ".validate": "newData.isString() && newData.val().length <= 4000"
+              },
+              "$autre": {
+                ".validate": false
+              }
+            }
+          },
+          "$autre": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "market_calls_log": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "at"
+        ],
+        "$id": {
+          ".validate": "newData.hasChildren(['at'])",
+          "tid": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'audio' || newData.val() === 'video'"
+          },
+          "texte": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "duree": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$autre": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "market_favorites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$fid": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "jobs_contact": {
+      ".read": "auth != null",
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('jobs').child($id).child('user').val() === auth.uid || root.child('market_listings').child($id).child('user').val() === auth.uid || (!data.exists() && newData.child('user').val() === auth.uid) || root.child('admins').child(auth.uid).exists())",
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "phone2": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "whatsappNumber": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "user": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
+    "market_listings_contact": {
+      ".read": "auth != null",
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('jobs').child($id).child('user').val() === auth.uid || root.child('market_listings').child($id).child('user').val() === auth.uid || (!data.exists() && newData.child('user').val() === auth.uid) || root.child('admins').child(auth.uid).exists())",
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "phone2": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "whatsappNumber": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "user": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
+    "profiles_contact": {
+      "$id": {
+        ".read": "auth != null && (auth.uid === $id || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (auth.uid === $id || root.child('admins').child(auth.uid).exists())",
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "phone2": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "whatsappNumber": {
+          ".read": "auth != null && (auth.uid === $id || root.child('admins').child(auth.uid).exists() || root.child('profiles').child($id).child('annuairePublie').val() === true)",
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 20)"
+        },
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "user": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
+    "phoneIndex": {
+      "$empreinte": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || ((root.child('profiles').child(auth.uid).child('phoneVerified').val() === true || root.child('profiles').child(auth.uid).child('verified').val() === true) && ((!data.exists() && !newData.exists()) || (!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && !newData.exists()) || (data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))))",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+        "maj": {
+          ".validate": "newData.isNumber() && newData.val() > 1600000000000 && newData.val() <= now + 300000"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
