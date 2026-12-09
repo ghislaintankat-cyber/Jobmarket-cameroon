@@ -106,6 +106,16 @@
 
   /* À appeler quand l'utilisateur est connecté et que son numéro est vérifié.
      Écrit uniquement l'empreinte -> uid (jamais le numéro). */
+  /* Un membre est "publiable" s'il a confirmé son numéro OU s'il a été vérifié
+     par pièce d'identité (validation admin). */
+  function estVerifie(base, uid) {
+    return base.ref("profiles/" + uid).once("value").then(function (s) {
+      var v = (s && s.val()) || null;
+      if (!v) return false;
+      return v.phoneVerified === true || v.verified === true;
+    }).catch(function () { return false; });
+  }
+
   function publierMonNumero(numeroBrut) {
     var base = db(), a = auth();
     if (!base || !a || !a.currentUser || a.currentUser.isAnonymous) return Promise.resolve(false);
@@ -115,12 +125,12 @@
     var mac = empreinte(num);
 
     /* GARDE-FOUS (le numéro identifie un compte : il ne se publie pas à la légère) */
-    /* 1) il faut être soi-même vérifié par SMS */
+    /* 1) il faut être soi-même vérifié (code reçu par WhatsApp, saisi dans l'app) */
     /* 2) on ne peut pas s'approprier un numéro déjà pris par un autre compte */
-    return base.ref("profiles/" + uid + "/phoneVerified").once("value").then(function (s) {
-      if (!s || s.val() !== true) {
-        toast(txt("Vérifie ton numéro par SMS avant de le publier.",
-                  "Verify your number by SMS before publishing it."), "error");
+    return estVerifie(base, uid).then(function (ok) {
+      if (!ok) {
+        toast(txt("Fais vérifier ton numéro dans ton profil avant de le publier.",
+                  "Get your number verified in your profile before publishing it."), "error");
         return false;
       }
       return base.ref(CLE_INDEX + "/" + mac).once("value").then(function (d) {
@@ -487,21 +497,35 @@
       }).catch(function () {});
     }
 
-    /* 1) si le profil est déjà vérifié : on publie tout de suite */
-    base.ref("profiles/" + u.uid + "/phoneVerified").once("value").then(function (s) {
-      if (s && s.val() === true) publierDepuis(null);
-    }).catch(function () {});
+    /* Deux badges comptent : le numéro confirmé (phoneVerified) ET la vérification
+       d'identité validée par un admin (verified). Un membre vérifié par pièce
+       d'identité est plus fiable qu'un simple numéro confirmé : il doit pouvoir
+       figurer dans l'annuaire sans étape supplémentaire. */
+    var dejaPublie = false;
+    function tenter(raison) {
+      if (dejaPublie) return;
+      estVerifie(base, u.uid).then(function (ok) {
+        if (!ok || dejaPublie) return;
+        dejaPublie = true;
+        publierDepuis(null);
+      }).catch(function () {});
+    }
 
-    /* 2) sinon : on écoute le passage à true (une seule fois) */
+    /* 1) état actuel */
+    tenter("initial");
+
+    /* 2) surveillance des deux badges */
     try {
-      var ref = base.ref("profiles/" + u.uid + "/phoneVerified");
-      var cb = function (s) {
-        if (s && s.val() === true) {
-          try { ref.off("value", cb); } catch (e) {}
-          publierDepuis(null);
-        }
-      };
-      ref.on("value", cb);
+      var refs = [
+        base.ref("profiles/" + u.uid + "/phoneVerified"),
+        base.ref("profiles/" + u.uid + "/verified")
+      ];
+      refs.forEach(function (r) {
+        var cb = function (s) {
+          if (s && s.val() === true) { try { r.off("value", cb); } catch (e) {} tenter("transition"); }
+        };
+        r.on("value", cb);
+      });
     } catch (e) {}
     return true;
   }
@@ -548,7 +572,7 @@
   var tProfil = null;
   function planifierBoutonProfil() {
     if (tProfil) return;
-    tProfil = setTimeout(function () { tProfil = null; try { poserBoutonProfil(); } catch (e) {} }, 120);
+    tProfil = setTimeout(function () { tProfil = null; try { poserBoutonProfil(); } catch (e) {} try { poserBoutonAnnuaire(); } catch (e) {} }, 120);
   }
 
   function surveillerProfil() {
@@ -558,9 +582,133 @@
       obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
       window.__jmcProfilObserve = obs;
       poserBoutonProfil();
+      try { poserBoutonAnnuaire(); } catch (e) {}
       return true;
     } catch (e) { return false; }
   }
+
+
+  /* ---------- bouton « être joignable par mon numéro » (profil) ---------- */
+
+  /* Affiché dans la boîte d'état de vérification du profil, quand la personne
+     est déjà vérifiée mais pas encore dans l'annuaire. Un seul geste, gratuit,
+     sans admin — et il peut se retirer aussi facilement. */
+  function poserBoutonAnnuaire() {
+    try {
+      var boite = document.getElementById("verificationStatusBox");
+      if (!boite) return false;
+      var a = auth();
+      var u = a && a.currentUser;
+      if (!u || u.isAnonymous) return false;
+      /* Si le bouton affiché appartient à un AUTRE compte (changement de compte,
+         ou profil qui n'est plus vérifié), on le retire tout de suite : sinon il
+         agirait sur le compte suivant au clic. */
+      var dejaPour = boite.getAttribute("data-jmcd-pour");
+      if (dejaPour && dejaPour !== u.uid) {
+        var vieux = document.getElementById("jmcdAnnuaireWrap");
+        if (vieux) vieux.remove();
+        boite.removeAttribute("data-jmcd-pour");
+      }
+      if (dejaPour === u.uid && document.getElementById("jmcdAnnuaireBtn")) return true;
+      var base = db();
+      if (!base) return false;
+
+      /* on lit l'état réel avant de décider */
+      Promise.all([
+        base.ref("profiles/" + u.uid).once("value"),
+        base.ref("profiles_contact/" + u.uid + "/whatsappNumber").once("value")
+      ]).then(function (r) {
+        var prof = (r[0] && r[0].val()) || {};
+        var numero = r[1] && r[1].val();
+        var verifie = prof.phoneVerified === true || prof.verified === true;
+        var publie = prof.annuairePublie === true;
+        if (!verifie || !numero) {
+          /* plus rien à proposer : on enlève un éventuel bouton obsolète */
+          var obs = document.getElementById("jmcdAnnuaireWrap");
+          if (obs) obs.remove();
+          boite.removeAttribute("data-jmcd-pour");
+          return;
+        }
+
+        boite.setAttribute("data-jmcd-pour", u.uid);
+        var ancien = document.getElementById("jmcdAnnuaireWrap");
+        if (ancien) ancien.remove();
+
+        var wrap = document.createElement("div");
+        wrap.id = "jmcdAnnuaireWrap";
+        wrap.setAttribute("style", "margin-top:10px;padding-top:10px;border-top:1px dashed var(--border,#333)");
+        var vert = "#25D366", sombre = "#06210f";
+        wrap.innerHTML = publie
+          ? '<div style="font-size:12.5px;color:var(--text-dim,#9999BC);line-height:1.45;margin-bottom:8px">'
+            + txt("Tu es joignable par ton numéro : on peut t'écrire sans passer par une annonce.",
+                  "You can be reached by your number: anyone can write to you without a listing.")
+            + '</div>'
+            + '<button type="button" id="jmcdAnnuaireBtn" onclick="jmcdRetirerAnnuaire()" '
+            + 'style="background:transparent;border:1px solid var(--border,#333);color:var(--text-dim,#9999BC);'
+            + 'padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">'
+            + txt("Ne plus être joignable", "Stop being reachable") + '</button>'
+          : '<div style="font-size:12.5px;color:var(--text-dim,#9999BC);line-height:1.45;margin-bottom:8px">'
+            + txt("Ton numéro est vérifié. Tu peux être joignable par numéro — ton numéro reste privé, il sert seulement à te trouver.",
+                  "Your number is verified. You can be reached by number — your number stays private, it only helps people find you.")
+            + '</div>'
+            + '<button type="button" id="jmcdAnnuaireBtn" onclick="jmcdRejoindreAnnuaire()" '
+            + 'style="background:' + vert + ';border:0;color:' + sombre + ';padding:9px 16px;border-radius:10px;'
+            + 'font-size:12.5px;font-weight:800;cursor:pointer">'
+            + txt("Être joignable par mon numéro", "Be reachable by my number") + '</button>';
+        boite.appendChild(wrap);
+      }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Le geste : rejoindre l'annuaire avec le numéro déjà enregistré. */
+  window.jmcdRejoindreAnnuaire = function () {
+    var base = db(), a = auth();
+    var u = a && a.currentUser;
+    if (!base || !u) return;
+    var b = document.getElementById("jmcdAnnuaireBtn");
+    if (b) { b.disabled = true; b.textContent = txt("Publication…", "Publishing…"); }
+    base.ref("profiles_contact/" + u.uid + "/whatsappNumber").once("value").then(function (s) {
+      var num = s && s.val();
+      if (!num) {
+        toast(txt("Aucun numéro enregistré sur ton profil.", "No number saved on your profile."), "error");
+        if (b) { b.disabled = false; b.textContent = txt("Être joignable par mon numéro", "Be reachable by my number"); }
+        return;
+      }
+      return publierMonNumero(num).then(function (ok) {
+        if (ok) {
+          toast(txt("C'est fait : on peut te joindre par ton numéro.", "Done: you can now be reached by your number."), "success");
+        } else {
+          toast(txt("La publication n'a pas abouti. Réessaie dans un instant.",
+                    "Publishing failed. Try again in a moment."), "error");
+        }
+        var w = document.getElementById("jmcdAnnuaireWrap");
+        if (w) w.remove();
+        poserBoutonAnnuaire();
+      });
+    }).catch(function () {
+      if (b) { b.disabled = false; b.textContent = txt("Être joignable par mon numéro", "Be reachable by my number"); }
+    });
+  };
+
+  /* Le retrait : même endroit, même simplicité. */
+  window.jmcdRetirerAnnuaire = function () {
+    var base = db(), a = auth();
+    var u = a && a.currentUser;
+    if (!base || !u) return;
+    base.ref("profiles_contact/" + u.uid + "/whatsappNumber").once("value").then(function (s) {
+      var num = s && s.val();
+      var suite = num ? retirerMonNumero(num) : Promise.resolve(true);
+      return suite.then(function () {
+        return base.ref("profiles/" + u.uid + "/annuairePublie").remove().catch(function () {});
+      });
+    }).then(function () {
+      toast(txt("Tu n'es plus joignable par ton numéro.", "You can no longer be reached by your number."), "success");
+      var w = document.getElementById("jmcdAnnuaireWrap");
+      if (w) w.remove();
+      poserBoutonAnnuaire();
+    }).catch(function () {});
+  };
 
   /* ---------- point d'entrée public ---------- */
 
@@ -575,6 +723,7 @@
   window.jmcPoserBoutonContact = poserBouton;
   window.jmcSurveillerVerification = surveillerVerification;
   window.jmcPoserBoutonProfil = poserBoutonProfil;
+  window.jmcPoserBoutonAnnuaire = poserBoutonAnnuaire;
 
   /* Bouton : on tente maintenant, puis dès que la messagerie apparaît. */
   try {
