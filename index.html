@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-app-build="20261124c">
 <head>
-<!-- (20261210) shim-natif.js N'EST PLUS DEMANDE ICI.
-     Ce fichier n'existe que dans l'APK (adaptateur de WebView :
-     window.open, bouton retour, partage, service worker coupé).
-     Le site web n'en a pas besoin et ne le possède pas : la balise
-     provoquait un 404 à chaque ouverture, dans la console.
-     L'APK, lui, garde la sienne (son index.html est un fichier
-     distinct, préparé séparément). -->
+<script src="shim-natif.js?v=1"></script>
 <script>
 /* Applique le thème sauvegardé AVANT que le CSS ne s'affiche, pour éviter
 un flash visible (thème sombre par défaut puis bascule vers clair), et
@@ -1643,11 +1637,11 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
 <div>
 <div id="apkDownloadTitle" style="font-weight:700;font-size:17px;" data-i18n="apkDownloadTitle">JobMarket pour Android</div>
-<div style="font-size:12px;color:var(--text-dim,#999);margin-top:4px;">5.45 · 5,2 Mo · Android 5.1+ (API 22)</div>
+<div style="font-size:12px;color:var(--text-dim,#999);margin-top:4px;">5.44 · 5,2 Mo · Android 5.1+ (API 22)</div>
 </div>
 <button type="button" onclick="jmcFermerTelechargementApk()" aria-label="Fermer" data-i18n-title="apkCloseLabel" title="Fermer" style="background:none;border:none;color:var(--text-dim,#999);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;">✕</button>
 </div>
-<div style="font-size:13px;color:var(--text);margin:14px 0;line-height:1.55;" data-i18n="apkDownloadSub">L’APK officiel signé JobMarket Cameroon, installable par-dessus la 5.44 sans rien désinstaller.</div>
+<div style="font-size:13px;color:var(--text);margin:14px 0;line-height:1.55;" data-i18n="apkDownloadSub">L’APK officiel signé JobMarket Cameroon, installable par-dessus la 5.43 sans rien désinstaller.</div>
 <ol style="font-size:13px;color:var(--text);line-height:1.6;margin:0 0 14px;padding-left:20px;">
 <li data-i18n="apkStep1">Touchez « Télécharger l’APK » — le fichier arrive dans « Téléchargements ».</li>
 <li data-i18n="apkStep2">Ouvrez le fichier. Si Android bloque : Paramètres → autorisez « Installer des applis inconnues » pour votre navigateur, puis ré-ouvrez le fichier.</li>
@@ -1655,10 +1649,10 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 </ol>
 <div style="font-size:12px;color:var(--text-dim,#999);margin-bottom:6px;" data-i18n="apkVerify">Vérification (avancé) — SHA-256 :</div>
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;">
-<code id="apkSha256Value" style="flex:1;font-size:10.5px;word-break:break-all;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;color:var(--text);">6fd5ea671e55a52fc79e639ff431f0c91fd691ff93b08166ed49d2cec758fdbb</code>
+<code id="apkSha256Value" style="flex:1;font-size:10.5px;word-break:break-all;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;color:var(--text);">14d90698444fd99c80415addb47f8c752204a5faad68b96c48653282394c51ad</code>
 <button type="button" onclick="jmcCopierSha256()" id="apkSha256CopyBtn" style="flex:none;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text);font-size:11px;font-weight:600;" data-i18n="apkCopyBtn">Copier</button>
 </div>
-<a href="JobMarket-5.45.apk" download="JobMarket-5.45.apk" style="display:block;text-align:center;text-decoration:none;width:100%;background:var(--gold,#FFD700);border:none;color:#111;padding:14px;border-radius:12px;font-weight:700;font-size:15px;box-sizing:border-box;">⬇ <span data-i18n="apkDownloadCta">Télécharger l’APK (5,2 Mo)</span></a>
+<a href="JobMarket-5.44.apk" download="JobMarket-5.44.apk" style="display:block;text-align:center;text-decoration:none;width:100%;background:var(--gold,#FFD700);border:none;color:#111;padding:14px;border-radius:12px;font-weight:700;font-size:15px;box-sizing:border-box;">⬇ <span data-i18n="apkDownloadCta">Télécharger l’APK (5,2 Mo)</span></a>
 <div style="text-align:center;margin-top:10px;"><button type="button" onclick="jmcFermerTelechargementApk()" style="background:none;border:none;color:var(--text-dim,#999);font-size:12px;cursor:pointer;padding:6px 10px;" data-i18n="okBtn">OK</button></div>
 </div>
 </div>
