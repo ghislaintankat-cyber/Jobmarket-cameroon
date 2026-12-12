@@ -414,7 +414,7 @@ self.addEventListener('notificationclick', (event) => {
 // ---------- Cache / offline ----------
 
 // (20261111c) v409 : app.js et index.html corrigés (villes/villages + cache de tuiles).
-const CACHE_VERSION = 'v433'   // 20261208 : contact-direct.js (contact par numéro). [hérité] 20261124c : la page Compte se ferme après une connexion réussie + rouverture auto de la messagerie ; connexions restreintes : OSM par défaut + pas de 2e couche de tuiles ; flou réduit sur mouvement réduit. [hérité v430] 20261124b : popups d'annonces construits à l'ouverture (pas 500 au démarrage) ; audio d'appel relit via jmcLireVideo. [hérité v429] 20261124a : surface distante toujours rendue (visibility), relances de lecture ; jobs lus immédiatement. [hérité v428] 20261123b : session restaurée à l'ouverture ; Google sans double ouverture ; Compte directement pour les actions réservées
+const CACHE_VERSION = 'v436'   // 20261212 : Dashboard Admin et Assistant s'ouvrent (le # de leur lien declenchait un faux retour Android qui refermait la couche). [herite] 20261210 : APK 5.45 (versionCode 73) + Shalom Square accessible au clavier ; index.html pointe sur JobMarket-5.45.apk. [hérité] 20261208 : contact-direct.js (contact par numéro). [hérité] 20261124c : la page Compte se ferme après une connexion réussie + rouverture auto de la messagerie ; connexions restreintes : OSM par défaut + pas de 2e couche de tuiles ; flou réduit sur mouvement réduit. [hérité v430] 20261124b : popups d'annonces construits à l'ouverture (pas 500 au démarrage) ; audio d'appel relit via jmcLireVideo. [hérité v429] 20261124a : surface distante toujours rendue (visibility), relances de lecture ; jobs lus immédiatement. [hérité v428] 20261123b : session restaurée à l'ouverture ; Google sans double ouverture ; Compte directement pour les actions réservées
 const SHELL_CACHE = `jobmarket-shell-${CACHE_VERSION}`;
 // (20260907u) LES CONTENUS NE SONT PLUS VERSIONNÉS.
 // Défaut trouvé en relisant le code : les caches des tuiles de carte, des
@@ -1017,7 +1017,7 @@ self.addEventListener('fetch', (event) => {
           // Déjà en cache (et valide) : réponse immédiate + revalidation
           // silencieuse en arrière-plan (l'image peut évoluer — ex : nouvelle photo).
           fetch(req).then((res) => {
-            if (res && res.ok && res.status === 200 && res.type !== 'opaque') { cache.put(req, res.clone()); trimImageCache(); }
+            if (res && res.ok && res.status === 200 && res.type !== 'opaque') { try{cache.put(req, res.clone()); trimImageCache();}catch(e){} }
           }).catch(() => {});
           return cached;
         }
@@ -1026,7 +1026,7 @@ self.addEventListener('fetch', (event) => {
         // condamnerait l'URL).
         try {
           const res = await fetch(req);
-          if (res && res.ok && res.status === 200 && res.type !== 'opaque') { cache.put(req, res.clone()); trimImageCache(); }
+          if (res && res.ok && res.status === 200 && res.type !== 'opaque') { try{cache.put(req, res.clone()); trimImageCache();}catch(e){} }
           return res;
         } catch (err) {
           // (20260905b 5ᵉ) 504 avec corps vide : l'<img> déclenche son
@@ -1049,7 +1049,7 @@ self.addEventListener('fetch', (event) => {
           // On a déjà cette tuile : on la sert immédiatement, et on tente une
           // mise à jour silencieuse en arrière-plan (sans bloquer la réponse).
           fetch(req).then((res) => {
-            if (res && res.ok) { cache.put(req, res.clone()); trimTileCache(); }
+            if (res && res.ok) { try{cache.put(req, res.clone()); trimTileCache();}catch(e){} }
           }).catch(() => {});
           return cached;
         }
@@ -1058,7 +1058,7 @@ self.addEventListener('fetch', (event) => {
         // que undefined, sinon le navigateur lève une erreur "unexpected error".
         try {
           const res = await fetch(req);
-          if (res && res.ok) { cache.put(req, res.clone()); trimTileCache(); }
+          if (res && res.ok) { try{cache.put(req, res.clone()); trimTileCache();}catch(e){} }
           return res;
         } catch (err) {
           return new Response('', { status: 504, statusText: 'Tuile indisponible hors-ligne' });
@@ -1136,7 +1136,7 @@ self.addEventListener('fetch', (event) => {
         // ligne. Symptôme vécu : « ça montre toujours 404 » alors que le
         // fichier est bien sur GitHub.
         if (res && res.ok && res.status === 200) {
-          caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone()));
+          caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone())).catch(() => {});
         }
         return res;
       // (20260907am) HORS LIGNE : D'ABORD LA PAGE DEMANDÉE.
@@ -1165,7 +1165,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((deja) => deja || fetch(req).then((res) => {
         if (res && res.ok && res.status === 200) {
-          caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone()));
+          caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone())).catch(() => {});
         }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true })))
@@ -1176,11 +1176,22 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin && SHELL_URLS.has(url.origin + url.pathname)) {
     event.respondWith(
       fetch(req).then((res) => {
+        /* (20261212) LE CLONE EST FAIT ICI, TOUT DE SUITE.
+           Avant, il etait fait dans le .then() de caches.open() : entre-temps
+           la reponse pouvait deja avoir ete lue par la page, et le navigateur
+           levait « Failed to execute 'clone' on 'Response': Response body is
+           already used » (erreur vue dans la console). Consequence : le
+           fichier n'etait pas mis en cache et devait etre retelecharge.
+           On clone donc avant la moindre attente, et on protege le tout. */
         if (res && res.ok && res.status === 200) {
-          caches.open(SHELL_CACHE).then((cache) => {
-            cache.put(req, res.clone());
-            rangerSocle(cache, req);
-          });
+          let copie = null;
+          try { copie = res.clone(); } catch (e) { copie = null; }
+          if (copie) {
+            caches.open(SHELL_CACHE).then((cache) => {
+              try { cache.put(req, copie); } catch (e) {}
+              rangerSocle(cache, req);
+            }).catch(() => {});
+          }
         }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }))
@@ -1192,7 +1203,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         // même garde : une erreur ne doit jamais être conservée
-        if (res && res.ok && res.status === 200) caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone()));
+        if (res && res.ok && res.status === 200) caches.open(SHELL_CACHE).then((cache) => cache.put(req, res.clone())).catch(() => {});
         return res;
       }))
     );

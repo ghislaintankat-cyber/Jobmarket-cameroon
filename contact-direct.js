@@ -365,8 +365,32 @@
           dire(txt("Aucun compte JobMarket avec ce numéro. Demande à la personne de vérifier son numéro dans son profil.",
                    "No JobMarket account with this number. Ask them to verify their number in their profile."), "jmcd-ko");
         } else if (r.etat === "permission") {
-          dire(txt("La recherche par numéro n'est pas encore activée. Contacte le support.",
-                   "Contact-by-number isn't enabled yet. Please contact support."), "jmcd-ko");
+          /* Le refus vient des règles Firebase quand aucune session n'est
+             ouverte. Dire « contacte le support » était trompeur : il suffit
+             de se connecter. On le dit, et on propose le bouton. */
+          if (!connecte()) {
+            dire(txt("Connecte-toi pour chercher un numéro.", "Sign in to search by number."), "jmcd-ko");
+            try {
+              var cb = document.createElement("button");
+              cb.type = "button";
+              cb.className = "jmcd-btn primary";
+              cb.style.marginTop = "8px";
+              cb.textContent = txt("Se connecter", "Sign in");
+              cb.onclick = function () {
+                fermer();
+                try {
+                  if (typeof window.jmcAuthRequise === "function") window.jmcAuthRequise(
+                    txt("Connecte-toi pour chercher un numéro.", "Sign in to search by number."));
+                  else if (typeof window.openOverlay === "function") window.openOverlay("accountPage");
+                  else window.openMessagesInbox();
+                } catch (e) {}
+              };
+              msg.appendChild(cb);
+            } catch (e) {}
+          } else {
+            dire(txt("La recherche par numéro n'est pas encore activée. Contacte le support.",
+                     "Contact-by-number isn't enabled yet. Please contact support."), "jmcd-ko");
+          }
         } else if (r.etat === "numero_invalide") {
           dire(txt("Numéro incomplet ou invalide.", "Incomplete or invalid number."), "jmcd-ko");
         } else {
@@ -386,6 +410,7 @@
      bouton disparaît sans rien casser. Il se pose dans l'en-tête de la
      barre latérale, à côté de « Épinglés » et « Fermer ». */
   function poserBouton() {
+    try { poserBoutonEntete(); } catch (e) {}
     try {
       if (document.getElementById("jmcdBtn")) return true;
       var acts = document.querySelector("#chatWidgetOverlay .wa-side-acts");
@@ -404,6 +429,38 @@
         '<path d="M18 13v6M15 16h6"/></svg>';
       b.onclick = function () { ouvrirRecherche(""); };
       acts.insertBefore(b, acts.firstChild);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- bouton dans l'EN-TÊTE de l'application ----------
+
+     Le bouton ci-dessus vit dans la messagerie : il faut d'abord ouvrir la
+     messagerie pour le découvrir. Beaucoup d'utilisateurs ne l'ouvrent jamais,
+     donc la fonction existait sans être trouvée.
+
+     On en pose donc un second, visible dès l'écran d'accueil, dans la barre
+     du haut, juste avant « Messages ». Même geste, même écran de recherche.
+     Retiré proprement si la barre du haut n'existe pas (aucune erreur). */
+  function poserBoutonEntete() {
+    try {
+      if (document.getElementById("jmcdHeadBtn")) return true;
+      var barre = document.querySelector(".topbar-right");
+      if (!barre) return false;
+      var b = document.createElement("button");
+      b.id = "jmcdHeadBtn";
+      b.className = "icon-btn";
+      b.type = "button";
+      b.title = txt("Contacter par numéro", "Contact by number");
+      b.setAttribute("aria-label", txt("Contacter par numéro", "Contact by number"));
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M15.5 3.5a5 5 0 0 1 5 5"/><path d="M15.5 7a1.5 1.5 0 0 1 1.5 1.5"/>' +
+        '<path d="M9.5 4.5 7 3 3.5 8.5c1.2 4.2 5.8 8.8 10 10l5.5-3.5-1.5-2.5-2.8 1.2a13 13 0 0 1-7.4-7.4z"/>' +
+        '<path d="M18 13v6M15 16h6"/></svg>';
+      b.onclick = function () { ouvrirRecherche(""); };
+      /* en premier : l'ordre voulu est « numéro, messages, notifications, réglages » */
+      barre.insertBefore(b, barre.firstChild);
       return true;
     } catch (e) { return false; }
   }
