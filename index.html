@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-app-build="20261125a">
+<html lang="fr" data-app-build="20261221a">
 <head>
 <!-- (20261210) shim-natif.js N'EST PLUS DEMANDE ICI.
      Ce fichier n'existe que dans l'APK (adaptateur de WebView :
@@ -1777,7 +1777,7 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 </div>
 </div>
 <div class="form-group">
-<label class="form-label" data-i18n="fieldCategory">Categorie</label>
+<label for="category" class="form-label" data-i18n="fieldCategory">Categorie</label>
 <select class="form-select" id="category">
 <option value="btp|#FF9500" data-i18n="optBtp">BTP / Maconnerie</option>
 <option value="electricite|#FFD700" data-i18n="optElec">Electricite</option>
@@ -1976,7 +1976,7 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 <div id="accountNeedsAction" style="display:none;margin-bottom:12px;padding:14px;background:linear-gradient(135deg,rgba(37,211,102,0.14),rgba(45,108,223,0.08));border:1px solid rgba(37,211,102,0.4);border-radius:12px;color:var(--text,#e9edef);"></div>
 <div class="account-card">
 <div id="profileCompletenessNudge" style="display:none;margin-bottom:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(37,211,102,0.10),rgba(45,108,223,0.06));border:1px solid rgba(37,211,102,0.35);border-radius:12px;font-size:12px;line-height:1.4;"></div>
-<a class="account-item" href="#" onclick="openProfileSheet()" style="background:linear-gradient(135deg,rgba(255,215,0,0.14),rgba(255,215,0,0.04));border:1px solid rgba(255,215,0,0.3);border-radius:12px;margin-bottom:10px;">
+<a class="account-item" href="javascript:void(0)" onclick="openProfileSheet()" style="background:linear-gradient(135deg,rgba(255,215,0,0.14),rgba(255,215,0,0.04));border:1px solid rgba(255,215,0,0.3);border-radius:12px;margin-bottom:10px;">
 <div class="account-item-icon" style="background:var(--gold,#FFD700);">
 <svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0F" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 </div>
@@ -1997,7 +1997,7 @@ box-shadow:0 8px 26px rgba(0,0,0,.6)}
 <span data-i18n="chatPanelTitle">Assistant sécurisé</span>
 <div class="account-item-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
 </a>
-<a class="account-item" href="#" onclick="openMyJobs()">
+<a class="account-item" href="javascript:void(0)" onclick="openMyJobs()">
 <div class="account-item-icon" style="background:rgba(37,211,102,0.12);">
 <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
 </div>
@@ -2193,10 +2193,10 @@ style="width:100%;box-sizing:border-box;margin-bottom:10px;background:var(--dark
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
 </button>
 <div class="overlay-title" data-i18n="chatPanelTitle">Assistant sécurisé</div>
-<span class="badge badge-green" data-i18n="chatOfflineBadge">Hors ligne · privé</span>
+<span class="badge badge-green" data-i18n="chatOfflineBadge">En ligne · confidentiel</span>
 </div>
 <div class="chat-messages" id="chatMessages">
-<div class="chat-msg theirs" data-i18n="chatWelcomeMsg">Bonjour ! Je peux vous aider à utiliser JobMarket, publier une demande, trouver un artisan, comprendre les prix et repérer les signaux de fraude. Mes réponses restent sur cet appareil.</div>
+<div class="chat-msg theirs" data-i18n="chatWelcomeMsg">Bonjour ! Je peux vous aider à utiliser JobMarket, publier une demande, trouver un artisan, comprendre les prix et repérer les signaux de fraude.</div>
 </div>
 <div class="chat-suggestions" data-i18n-aria-label="faqAriaLabel" aria-label="Questions fréquentes">
 <button class="chat-suggestion" type="button" data-query="Comment publier un job ?" data-i18n="chatSuggestion1" onclick="askChatSuggestion(this)">Comment publier un job ?</button>
@@ -2204,7 +2204,7 @@ style="width:100%;box-sizing:border-box;margin-bottom:10px;background:var(--dark
 <button class="chat-suggestion" type="button" data-query="Comment calculer ma marge ?" data-i18n="chatSuggestion3" onclick="askChatSuggestion(this)">Comment calculer ma marge ?</button>
 <button class="chat-suggestion" type="button" data-query="Comment gérer mes publications ?" data-i18n="chatSuggestion4" onclick="askChatSuggestion(this)">Comment gérer mes publications ?</button>
 </div>
-<div class="chat-safety" data-i18n="chatSafetyNotice">Aucune clé IA, aucun message envoyé à un modèle externe. Ne partagez jamais de mot de passe, code SMS, carte bancaire ou document d'identité dans le chat.</div>
+<div class="chat-safety" data-i18n="chatSafetyNotice">Vos messages passent par le service de l'assistant JobMarket et ne sont pas enregistrés dans l'annuaire. Ne partagez jamais de mot de passe, code SMS, carte bancaire ou document d'identité dans le chat.</div>
 <div class="chat-input-row">
 <input class="chat-input" id="chatInput" type="text" data-i18n-placeholder="chatInputPlaceholder" placeholder="Votre message..." onkeypress="handleChatKey(event)"/>
 <button class="chat-send" onclick="sendChatMessage()" aria-label="Envoyer le message" title="Envoyer">
@@ -2222,7 +2222,7 @@ style="width:100%;box-sizing:border-box;margin-bottom:10px;background:var(--dark
 <div class="overlay-body">
 <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;" data-i18n="reportModalIntro">Un signal utile pour l'équipe : décrivez ce qui vous semble problématique. Les signalements abusifs peuvent être retracés jusqu'à votre compte.</p>
 <div class="form-group">
-<label class="form-label" data-i18n="reportReasonLabel">Motif</label>
+<label for="reportReason" class="form-label" data-i18n="reportReasonLabel">Motif</label>
 <select class="form-select" id="reportReason">
 <option value="fraud" data-i18n="reportReasonFraud">Arnaque / fraude suspectée</option>
 <option value="inappropriate" data-i18n="reportReasonInappropriate">Contenu inapproprié</option>
@@ -3042,7 +3042,7 @@ Changer photo
 <input type="text" id="companyAddress" class="profile-input" data-i18n-placeholder="companyAddressPlaceholder" placeholder="Ex: Bastos, Yaoundé" maxlength="120">
 </div>
 <div class="profile-form-group" id="companyCatGroup" style="display:none;">
-<label data-i18n="companyCatLabel">Métier / secteur (pour le répertoire)</label>
+<label for="companyCatSel" data-i18n="companyCatLabel">Métier / secteur (pour le répertoire)</label>
 <select id="companyCatSel" class="profile-input" style="width:100%;box-sizing:border-box;appearance:auto;-webkit-appearance:auto;">
 <option value="" data-i18n="companyCatNone">— (non précisé)</option>
 <option value="btp" data-i18n="optBtp">BTP / Maçonnerie</option>
@@ -3064,7 +3064,7 @@ Changer photo
 <input type="text" id="jobTitle" class="profile-input" data-i18n-placeholder="phJobTitle" placeholder="Ex: Électricien, Maçon, Designer..." maxlength="100">
 </div>
 <div class="profile-form-group" id="profileQualificationGroup">
-<label data-i18n="qualLabel">Qualification (optionnel)</label>
+<label for="profileQualification" data-i18n="qualLabel">Qualification (optionnel)</label>
 <select id="profileQualification" class="profile-input" style="width:100%;box-sizing:border-box;appearance:auto;-webkit-appearance:auto;">
 <option value="" data-i18n="qualNone">—</option>
 <option value="auto" data-i18n="qualAuto">Auto-formation / Expérience</option>
