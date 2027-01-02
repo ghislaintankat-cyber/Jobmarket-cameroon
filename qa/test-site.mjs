@@ -1,4 +1,4 @@
-/* Banc 5.44 / build 20261124c — « le compte survit + Google sans double appui
+/* Banc 5.45 / build 20261231a — « le compte survit + Google sans double appui
    + les actions protégées ouvrent l'écran Compte ».
    On VÉRIFIE sur les fichiers livrés, et on EXÉCUTE la logique de session
    en bac à sable. Aucune simulation d'appel réseau réelle. */
@@ -26,13 +26,13 @@ const extraire = (src, nom, prefixe = "") => {
 const STAT = (src, nom) => (n, motif, d = "") => t(n, src.includes(motif), d);
 
 console.log("\n═══ 1. NUMÉROS DE BUILD HARMONISÉS ═══");
-t("app.js APP_BUILD=20261124c", APP.includes('const APP_BUILD="20261124c"'));
-t("index.html data-app-build=20261124c", IDXH.includes('data-app-build="20261124c"'));
+t("app.js APP_BUILD=20261231a", APP.includes('const APP_BUILD="20261231a"'));
+t("index.html data-app-build=20261231a", IDXH.includes('data-app-build="20261231a"'));
 const mCache = SW.match(/const CACHE_VERSION = '(v\d+)'/);
 t("sw.js a un CACHE_VERSION valide", !!mCache, mCache ? mCache[1] : "absent");
 t("sw.js sert contact-direct.js (contact par numéro)", SW.includes("'./contact-direct.js'"));
 t("index.html charge contact-direct.js avant app.js",
-  /\["chat-widget\.js",\s*"config-carte\.js",\s*"contact-direct\.js",\s*"app\.js"\]/.test(IDXH));
+  /\["chat-widget\.js",\s*"config-carte\.js",\s*"contact-direct\.js",\s*"carte-satellite\.js",\s*"app\.js"\]/.test(IDXH));
 
 console.log("\n═══ 2. PLUS AUCUN REFUS-TOAST MORT (« connectez-vous ») ═══");
 t("plus de showToast(t(\"mustBeLoggedIn\"),\"error\")", !APP.includes('showToast(t("mustBeLoggedIn"),"error")'));
@@ -153,6 +153,12 @@ t("au démarrage, OSM est ajoutée et le satellite NON ajouté si connexion rest
 t("filet de secours satellite DÉSACTIVÉ sur connexion restreinte", APP.includes('!jmcConnexionRestreinte&&(map.hasLayer(satelliteLayer)||satelliteLayer.addTo(map))'));
 t("PAS de 2e couche de tuiles (noms OSM) sur connexion restreinte", APP.includes('ecrituresLayer=jmcConnexionRestreinte?null:function()'));
 t("index.html : flou des écrans de premier lancement coupé sous mouvement réduit (Redmi)", IDXH.includes("@media (prefers-reduced-motion: reduce){#langPicker,#onboardingOverlay{backdrop-filter:none !important"));
+
+console.log("\n═══ 8. CARTE SATELLITE HYBRIDE — COUCHE RÉFÉRENCE ESRI (build 20261231a) ═══");
+t("couche jmcRefLayer (Référence Esri) définie avec pane dédié", APP.includes("jmcRefLayer=jmcConnexionRestreinte?null:function()") && APP.includes('createPane("jmcRef")'));
+t("couche jmcRefLayer chargée uniquement en satellite", APP.includes('jmcRefLayer||jmcGoogleLayer||("satellite"===currentMapStyle'));
+t("recette Référence Esri : Reference/World_Boundaries_and_Places", APP.includes("Reference/World_Boundaries_and_Places") && APP.includes('jmcRefRegler()'));
+t("js monte la couche Référence à l’init et à la bascule", APP.includes("setTimeout(function(){try{jmcEcrituresRegler()}catch(e){}try{jmcRefRegler()}catch(e){}},900)") && APP.includes("try{jmcRefRegler()}catch(e){}try{jmcRoutesRegler()}"));
 
 console.log(`\n═══ RÉSULTAT : ${ok}/${ok + ko} ═══`);
 if (ko) { console.log(`❌ ${ko} échec(s) — NE PAS LIVRER`); process.exit(1); }
