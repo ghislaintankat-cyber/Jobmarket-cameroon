@@ -1,4 +1,4 @@
-/* Banc 5.45 / build 20261231d — « le compte survit + Google sans double appui
+/* Banc 5.45 / build 20261231e — « le compte survit + Google sans double appui
    + les actions protégées ouvrent l'écran Compte ».
    On VÉRIFIE sur les fichiers livrés, et on EXÉCUTE la logique de session
    en bac à sable. Aucune simulation d'appel réseau réelle. */
@@ -26,8 +26,8 @@ const extraire = (src, nom, prefixe = "") => {
 const STAT = (src, nom) => (n, motif, d = "") => t(n, src.includes(motif), d);
 
 console.log("\n═══ 1. NUMÉROS DE BUILD HARMONISÉS ═══");
-t("app.js APP_BUILD=20261231d", APP.includes('const APP_BUILD="20261231d"'));
-t("index.html data-app-build=20261231d", IDXH.includes('data-app-build="20261231d"'));
+t("app.js APP_BUILD=20261231e", APP.includes('const APP_BUILD="20261231e"'));
+t("index.html data-app-build=20261231e", IDXH.includes('data-app-build="20261231e"'));
 const mCache = SW.match(/const CACHE_VERSION = '(v\d+)'/);
 t("sw.js a un CACHE_VERSION valide", !!mCache, mCache ? mCache[1] : "absent");
 t("sw.js sert contact-direct.js (contact par numéro)", SW.includes("'./contact-direct.js'"));
@@ -154,13 +154,13 @@ t("filet de secours satellite DÉSACTIVÉ sur connexion restreinte", APP.include
 t("PAS de 2e couche de tuiles (noms OSM) sur connexion restreinte", APP.includes('ecrituresLayer=jmcConnexionRestreinte?null:function()'));
 t("index.html : flou des écrans de premier lancement coupé sous mouvement réduit (Redmi)", IDXH.includes("@media (prefers-reduced-motion: reduce){#langPicker,#onboardingOverlay{backdrop-filter:none !important"));
 
-console.log("\n═══ 8. CARTE SATELLITE HYBRIDE — COUCHE RÉFÉRENCE ESRI (build 20261231d) ═══");
+console.log("\n═══ 8. CARTE SATELLITE HYBRIDE — COUCHE RÉFÉRENCE ESRI (build 20261231e) ═══");
 t("couche jmcRefLayer (Référence Esri) définie avec pane dédié", APP.includes("jmcRefLayer=jmcConnexionRestreinte?null:function()") && APP.includes('createPane("jmcRef")'));
 t("couche jmcRefLayer chargée uniquement en satellite", APP.includes('jmcRefLayer||jmcGoogleLayer||("satellite"===currentMapStyle'));
 t("recette Référence Esri : Reference/World_Boundaries_and_Places", APP.includes("Reference/World_Boundaries_and_Places") && APP.includes('jmcRefRegler()'));
 t("js monte la couche Référence à l’init et à la bascule", APP.includes("setTimeout(function(){try{jmcEcrituresRegler()}catch(e){}try{jmcRefRegler()}catch(e){}},900)") && APP.includes("try{jmcRefRegler()}catch(e){}try{jmcRoutesRegler()}"));
 
-console.log("\n═══ 9. MESSAGERIE — BADGE SANS COMPTE FANTÔME + REJET HORS-LIGNE (build 20261231d) ═══");
+console.log("\n═══ 9. MESSAGERIE — BADGE SANS COMPTE FANTÔME + REJET HORS-LIGNE (build 20261231e) ═══");
 t("chemin d'envoi : unread:0 sur ma boîte", /threads\/"\+e\)\.update\(\{peerUid:r,peerName:u,lastMessage:p,lastAt:s,lastFrom:i\.uid,unread:0\}\)/.test(APP));
 t("badge Messages : exclusion chat IA + archivés + threads initiés par moi", APP.includes("_arr=(window.W&&W._archived)||null") && APP.includes("n.lastFrom===e") && APP.includes("tid===_ai"));
 t("queue hors-ligne avec payload (rejeu complet)", APP.includes("function offlinePendingAdd(e,n,o)") && APP.includes("payload:o||null") && APP.includes("function jmcMessageRefuse(e,n,o,r)"));
@@ -168,8 +168,12 @@ t("rejeu offlinePendingFlushAll : resend via sendChatMessageToThread", APP.inclu
 
 t("rejeu hors-ligne : ne supprime pas la file avant le succès (message gardé en cas d'échec)", APP.includes("await sendChatMessageToThread(tid,payload,null,null);offlinePending.delete(_o)") && !APP.includes("if(!payload)continue") && APP.includes("garder l'entrée en file"));
 
+t("file hors-ligne : payload propagé à une entrée existante sans payload", APP.includes("if(!offlinePending.has(e))offlinePending.set(e,{ts:Date.now(),tid:String(n||\"\"),payload:o||null});else{const i=offlinePending.get(e);i&&o&&!i.payload&&(i.payload=o)}"));
 
-console.log("\n═══ 10. COPIES HONNÊTES — « 100 % gratuit » supprimé + badge après vérification (build 20261231d) ═══");
+t("envoi : writeWithRetry sur meta + inbox auteur + transaction unread (même politique que l'inbox destinataire)", APP.includes('await writeWithRetry(()=>db.ref("chats/"+e+"/meta").update(g))') && APP.includes('await writeWithRetry(()=>db.ref("userInboxes/"+i.uid+"/threads/"+e).update({peerUid:r,peerName:u,lastMessage:p,lastAt:s,lastFrom:i.uid,unread:0}))') && APP.includes('await writeWithRetry(()=>db.ref("userInboxes/"+r+"/threads/"+e+"/unread").transaction(c=>(c||0)+1))'));
+
+
+console.log("\n═══ 10. COPIES HONNÊTES — « 100 % gratuit » supprimé + badge après vérification (build 20261231e) ═══");
 t("og:description ne dit plus « 100 % gratuit »", !IDXH.includes("100 % gratuit") && IDXH.includes('content="Trouve un artisan près de chez toi') && IDXH.includes("inscription gratuite"));
 t("payConfirmBody ne promet plus « s'active automatiquement »", !APP.includes('s\'active <strong>automatiquement</strong>') && APP.includes("après confirmation de notre équipe"));
 t("badge 500 FCFA : COPY HONNÊTE (badge après vérification)", APP.includes('payVerifiedButton:["✅ Badge Identité vérifiée — 500 FCFA') && APP.includes("après vérification"));
